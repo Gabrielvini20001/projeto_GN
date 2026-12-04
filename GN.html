@@ -1,0 +1,738 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uma surpresa para você ❤️</title>
+
+<!-- Biblioteca do mapa -->
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #333;
+}
+
+.container {
+    background: white;
+    width: 100%;
+    max-width: 450px;
+    padding: 30px 22px;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0,0,0,.15);
+}
+
+h1 {
+    color: #e84370;
+    margin-bottom: 20px;
+}
+
+p {
+    font-size: 17px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    font-size: 16px;
+    margin-bottom: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #e84370;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: #e84370;
+    border: none;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    background: #c72f5a;
+    transform: scale(1.02);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.hidden {
+    display: none;
+}
+
+.heart {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+#map {
+    height: 300px;
+    width: 100%;
+    border-radius: 15px;
+    margin: 20px 0;
+    z-index: 1;
+}
+
+.distance {
+    background: #fff0f4;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.distance strong {
+    color: #e84370;
+    font-size: 22px;
+}
+
+.status {
+    color: #e84370;
+    font-weight: bold;
+    min-height: 50px;
+}
+
+.small {
+    font-size: 13px;
+    color: #777;
+}
+
+.error {
+    color: #d63031;
+    font-size: 14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ETAPA 1: IDENTIFICAÇÃO -->
+    <section id="etapa1">
+
+        <div class="heart">❤️</div>
+
+        <h1>Olá!</h1>
+
+        <p>
+            Antes de começar, preciso saber quem está aqui.
+            Digite seu nome:
+        </p>
+
+        <input
+            type="text"
+            id="nomePessoa"
+            placeholder="Digite seu nome..."
+        >
+
+        <button onclick="verificarNome()">
+            Continuar ❤️
+        </button>
+
+        <p id="erroNome" class="error"></p>
+
+    </section>
+
+
+    <!-- ETAPA 2: SURPRESA -->
+    <section id="etapa2" class="hidden">
+
+        <div class="heart">💌</div>
+
+        <h1>Tenho uma surpresa!</h1>
+
+        <p id="mensagemSurpresa"></p>
+
+        <p>
+            Mas existe uma pequena missão antes...
+        </p>
+
+        <button onclick="abrirLocalizacao()">
+            Descobrir a surpresa ❤️
+        </button>
+
+    </section>
+
+
+    <!-- ETAPA 3: LOCALIZAÇÃO -->
+    <section id="etapa3" class="hidden">
+
+        <div class="heart">📍</div>
+
+        <h1>Seu destino está aqui!</h1>
+
+        <p>
+            Agora precisamos que você siga até o local
+            preparado especialmente para você.
+        </p>
+
+        <div id="map"></div>
+
+        <div class="distance">
+
+            <p>Distância até a surpresa:</p>
+
+            <strong id="distancia">Calculando...</strong>
+
+        </div>
+
+        <p id="statusLocalizacao" class="status">
+            Aguardando sua localização...
+        </p>
+
+        <p class="small" id="coordenadas"></p>
+
+        <button id="rotaBtn" onclick="abrirRota()" disabled>
+            Ver rota até o local
+        </button>
+        <button
+    onclick="simularChegada()"
+    style="margin-top: 12px; background: #555;">
+    🧪 Simular chegada (TESTE)
+</button>
+        <p class="small" style="margin-top:15px">
+            Mantenha a localização do celular ativada.
+        </p>
+
+    </section>
+
+
+    <!-- ETAPA 4: CHEGADA -->
+    <section id="etapa4" class="hidden">
+
+        <div class="heart">🥰</div>
+
+        <h1>Você chegou!</h1>
+
+        <p id="mensagemChegada"></p>
+
+        <button onclick="mostrarFinal()">
+            Continuar ❤️
+        </button>
+
+    </section>
+
+
+    <!-- ETAPA 5: FINAL -->
+    <section id="etapa5" class="hidden">
+
+        <div class="heart">❤️</div>
+
+        <h1>Chegou o momento!</h1>
+
+        <p id="mensagemFinal"></p>
+
+    </section>
+
+</div>
+
+
+<script>
+
+// ======================================
+// CONFIGURAÇÕES DO PROJETO
+// ======================================
+
+// Nome autorizado
+const nomeAutorizado = "Natalia";
+
+// Nome de quem preparou a surpresa
+const nomeRemetente = "GABRIEL";
+
+// Nome que aparecerá na chegada
+const nomeChegada = nomeAutorizado;
+
+// Nome da pessoa na mensagem final
+const nomeFinal = nomeRemetente;
+
+// COORDENADAS DO LOCAL DA SURPRESA
+// Substitua pelas coordenadas reais.
+
+const destino = {
+    latitude: -0,
+    longitude: -0
+};
+
+// Distância considerada como chegada
+// Exemplo: 30 metros
+
+const raioChegada = 30;
+
+
+// ======================================
+// VARIÁVEIS
+// ======================================
+
+let mapa;
+let marcadorPessoa;
+let marcadorDestino;
+let linhaRota;
+let watcher;
+
+let localizacaoAtual = null;
+let chegou = false;
+
+
+// ======================================
+// CONTROLE DAS ETAPAS
+// ======================================
+
+function mostrarEtapa(numero) {
+
+    document.querySelectorAll("section").forEach(secao => {
+        secao.classList.add("hidden");
+    });
+
+    document.getElementById("etapa" + numero)
+        .classList.remove("hidden");
+
+}
+
+
+// ======================================
+// ETAPA 1 - VALIDAR NOME
+// ======================================
+
+function normalizarNome(nome) {
+
+    return nome
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+
+}
+
+function verificarNome() {
+
+    const nomeDigitado =
+        document.getElementById("nomePessoa").value;
+
+    const erro =
+        document.getElementById("erroNome");
+
+    if (!nomeDigitado.trim()) {
+
+        erro.innerText = "Digite seu nome primeiro.";
+
+        return;
+    }
+
+    if (
+        normalizarNome(nomeDigitado) !==
+        normalizarNome(nomeAutorizado)
+    ) {
+
+        erro.innerText =
+            "Ops! Essa surpresa não foi preparada para você.";
+
+        return;
+    }
+
+    document.getElementById("mensagemSurpresa").innerText =
+        `${nomeRemetente} preparou uma surpresa muito especial para você, ${nomeAutorizado}! ❤️`;
+
+    mostrarEtapa(2);
+
+}
+
+
+// ======================================
+// ETAPA 2 - ABRIR LOCALIZAÇÃO
+// ======================================
+
+function abrirLocalizacao() {
+
+    mostrarEtapa(3);
+
+    if (!navigator.geolocation) {
+
+        document.getElementById("statusLocalizacao")
+            .innerText =
+            "Seu navegador não suporta geolocalização.";
+
+        return;
+    }
+
+    iniciarMapa();
+
+    iniciarGPS();
+
+}
+
+
+// ======================================
+// CRIAR MAPA
+// ======================================
+
+function iniciarMapa() {
+
+    if (mapa) {
+
+        mapa.invalidateSize();
+
+        return;
+    }
+
+    mapa = L.map("map").setView(
+        [destino.latitude, destino.longitude],
+        15
+    );
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: "&copy; OpenStreetMap"
+        }
+    ).addTo(mapa);
+
+
+    // MARCADOR DO DESTINO
+
+    marcadorDestino = L.marker([
+        destino.latitude,
+        destino.longitude
+    ]).addTo(mapa);
+
+    marcadorDestino.bindPopup(
+        "Local da sua surpresa ❤️"
+    );
+
+
+    // MARCADOR DA PESSOA
+
+    marcadorPessoa = null;
+
+    linhaRota = L.polyline([], {
+        color: "#e84370",
+        weight: 4,
+        dashArray: "8, 8"
+    }).addTo(mapa);
+
+}
+
+
+// ======================================
+// INICIAR GPS
+// ======================================
+
+function iniciarGPS() {
+
+    document.getElementById("statusLocalizacao")
+        .innerText = "Solicitando acesso à localização...";
+
+    watcher = navigator.geolocation.watchPosition(
+
+        function(posicao) {
+
+            const latitude =
+                posicao.coords.latitude;
+
+            const longitude =
+                posicao.coords.longitude;
+
+            localizacaoAtual = {
+                latitude,
+                longitude
+            };
+
+            atualizarMapa(latitude, longitude);
+
+            calcularDistancia(latitude, longitude);
+
+        },
+
+        function(erro) {
+
+            let mensagem =
+                "Não foi possível acessar sua localização.";
+
+            if (erro.code === 1) {
+                mensagem =
+                    "Você precisa permitir o acesso à localização.";
+            }
+
+            if (erro.code === 2) {
+                mensagem =
+                    "Localização indisponível. Verifique seu GPS.";
+            }
+
+            if (erro.code === 3) {
+                mensagem =
+                    "Tempo esgotado ao buscar localização. Tente novamente.";
+            }
+
+            document.getElementById("statusLocalizacao")
+                .innerText = mensagem;
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            maximumAge: 0,
+            timeout: 20000
+        }
+
+    );
+
+}
+
+
+// ======================================
+// ATUALIZAR MAPA
+// ======================================
+
+function atualizarMapa(latitude, longitude) {
+
+    const posicao = [latitude, longitude];
+
+    if (!marcadorPessoa) {
+
+        marcadorPessoa = L.marker(posicao)
+            .addTo(mapa)
+            .bindPopup("Sua localização atual 📱");
+
+    } else {
+
+        marcadorPessoa.setLatLng(posicao);
+
+    }
+
+    linhaRota.setLatLngs([
+        posicao,
+        [
+            destino.latitude,
+            destino.longitude
+        ]
+    ]);
+
+    document.getElementById("coordenadas")
+        .innerText =
+        `Sua localização: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+
+    document.getElementById("rotaBtn").disabled = false;
+
+}
+
+
+// ======================================
+// CALCULAR DISTÂNCIA
+// ======================================
+
+function calcularDistancia(lat1, lon1) {
+
+    const lat2 = destino.latitude;
+    const lon2 = destino.longitude;
+
+    const R = 6371000;
+
+    const rad = graus =>
+        graus * Math.PI / 180;
+
+    const diferencaLat =
+        rad(lat2 - lat1);
+
+    const diferencaLon =
+        rad(lon2 - lon1);
+
+    const a =
+        Math.sin(diferencaLat / 2) ** 2 +
+        Math.cos(rad(lat1)) *
+        Math.cos(rad(lat2)) *
+        Math.sin(diferencaLon / 2) ** 2;
+
+    const c =
+        2 * Math.atan2(
+            Math.sqrt(a),
+            Math.sqrt(1 - a)
+        );
+
+    const distancia = R * c;
+
+    document.getElementById("distancia")
+        .innerText = formatarDistancia(distancia);
+
+    atualizarMensagem(distancia);
+
+}
+
+
+// ======================================
+// FORMATAR DISTÂNCIA
+// ======================================
+
+function formatarDistancia(distancia) {
+
+    if (distancia >= 1000) {
+
+        return (distancia / 1000).toFixed(2) + " km";
+
+    }
+
+    return Math.round(distancia) + " metros";
+
+}
+
+
+// ======================================
+// MENSAGENS DE APROXIMAÇÃO
+// ======================================
+
+function atualizarMensagem(distancia) {
+
+    const status =
+        document.getElementById("statusLocalizacao");
+
+    if (chegou) return;
+
+    if (distancia > 5000) {
+
+        status.innerText =
+            "Sua surpresa está esperando por você. ❤️";
+
+    }
+
+    else if (distancia > 1000) {
+
+        status.innerText =
+            "Você está chegando mais perto! Continue... 💗";
+
+    }
+
+    else if (distancia > 300) {
+
+        status.innerText =
+            "Está ficando cada vez mais perto! 🥰";
+
+    }
+
+    else if (distancia > 100) {
+
+        status.innerText =
+            "Está quase lá! A ansiedade está aumentando! ❤️";
+
+    }
+
+    else if (distancia > raioChegada) {
+
+        status.innerText =
+            "Falta muito pouco... sua surpresa está pertinho! 💞";
+
+    }
+
+    else {
+
+        // CHEGOU AO DESTINO
+
+        chegou = true;
+
+        if (watcher !== undefined) {
+
+            navigator.geolocation.clearWatch(watcher);
+
+        }
+
+        document.getElementById("mensagemChegada")
+            .innerText =
+            `${nomeChegada}, você chegou ao lugar onde uma surpresa muito especial está esperando por você! ❤️`;
+
+        mostrarEtapa(4);
+
+    }
+
+}
+
+
+// ======================================
+// ABRIR ROTA NO GOOGLE MAPS
+// ======================================
+
+function abrirRota() {
+
+    if (!localizacaoAtual) return;
+
+    const url =
+        `https://www.google.com/maps/dir/?api=1` +
+        `&origin=${localizacaoAtual.latitude},${localizacaoAtual.longitude}` +
+        `&destination=${destino.latitude},${destino.longitude}` +
+        `&travelmode=walking`;
+
+    window.open(url, "_blank");
+
+}
+
+
+// ======================================
+// ETAPA FINAL
+// ======================================
+
+function mostrarFinal() {
+
+    document.getElementById("mensagemFinal")
+        .innerText =
+        `Agora é com ${nomeFinal} ❤️`;
+
+    mostrarEtapa(5);
+
+}
+
+// ======================================
+// MODO DE TESTE - PULAR GPS
+// ======================================
+
+function simularChegada() {
+
+    // Interrompe o GPS, caso esteja ativo
+    if (watcher !== undefined) {
+        navigator.geolocation.clearWatch(watcher);
+    }
+
+    chegou = true;
+
+    // Prepara a mensagem de chegada
+    document.getElementById("mensagemChegada")
+        .innerText =
+        `${nomeChegada}, você chegou ao lugar onde uma surpresa muito especial está esperando por você! ❤️`;
+
+    // Abre a etapa 4
+    mostrarEtapa(4);
+
+}
+
+</script>
+
+</body>
+</html>
