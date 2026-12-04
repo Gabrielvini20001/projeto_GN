@@ -140,6 +140,30 @@ button:disabled {
 
 <div class="container">
 
+    <section id="etapaBloqueio" class="hidden">
+
+    <div class="heart">🔒❤️</div>
+
+    <h1>Calma, ainda não! 🥰</h1>
+
+    <p>
+        Essa surpresa foi preparada especialmente
+        para você, mas ainda não chegou o momento.
+    </p>
+
+    <p>
+        Volte amanhã para descobrir
+        o que está esperando por você!
+    </p>
+
+    <div class="distance">
+        <strong id="contador"></strong>
+        <p>Falta para liberar a surpresa.</p>
+    </div>
+
+    <p>Prometo que a espera valerá a pena! ❤️</p>
+
+</section>
     <!-- ETAPA 1: IDENTIFICAÇÃO -->
     <section id="etapa1">
 
@@ -177,6 +201,8 @@ button:disabled {
         <p id="mensagemSurpresa"></p>
 
         <p>
+            É você mesmo a princesa mais linda e a Mior jogadora de fortnite e DeadbyDaynlight, que Ama a cor rosa
+            por quem o GABRIEL tanto é apaixonado, ele quer demonstrar o tamanho da paixão dele 
             Mas existe uma pequena missão antes...
         </p>
 
@@ -251,7 +277,7 @@ button:disabled {
 
         <div class="heart">❤️</div>
 
-        <h1>Chegou o momento!</h1>
+        <h1>Agora é com o GABRIEL</h1>
 
         <p id="mensagemFinal"></p>
 
@@ -261,7 +287,39 @@ button:disabled {
 
 
 <script>
+// Data fixa de liberação: 05/12/2026 à meia-noite
+const dataLiberacao = new Date(2026, 11, 4, 0, 0, 0);
 
+function verificarData() {
+
+    const agora = new Date();
+
+    if (agora < dataLiberacao) {
+
+        const diferenca = dataLiberacao - agora;
+
+        const horas = Math.floor(
+            diferenca / (1000 * 60 * 60)
+        );
+
+        const minutos = Math.floor(
+            (diferenca % (1000 * 60 * 60)) / (1000 * 60)
+        );
+
+        document.querySelectorAll("section").forEach(secao => {
+            secao.classList.add("hidden");
+        });
+
+        document.getElementById("etapaBloqueio").classList.remove("hidden");
+
+        document.getElementById("contador").innerText =
+            `${horas}h ${minutos}min`;
+
+        return false;
+    }
+
+    return true;
+}
 // ======================================
 // CONFIGURAÇÕES DO PROJETO
 // ======================================
@@ -282,8 +340,8 @@ const nomeFinal = nomeRemetente;
 // Substitua pelas coordenadas reais.
 
 const destino = {
-    latitude: -0,
-    longitude: -0
+    latitude: -15.865278,
+    longitude: -48.081889
 };
 
 // Distância considerada como chegada
@@ -731,7 +789,9 @@ function simularChegada() {
     mostrarEtapa(4);
 
 }
-
+document.addEventListener("DOMContentLoaded", function() {
+    verificarData();
+});
 </script>
 
 </body>
